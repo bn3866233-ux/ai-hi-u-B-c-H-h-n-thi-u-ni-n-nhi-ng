@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ai Hiểu Bác Hồ Hơn Thiếu Niên Nhi Đồng</title>
+  <!-- Tải font Inter cho nội dung và Be Vietnam Pro / Baloo 2 cho tiêu đề gameshow vui tươi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Thiết lập font và nền chuyển sắc rực rỡ, vui tươi */
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Baloo 2', 'Inter', cursive, sans-serif;
+    }
+
+    .festive-bg {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 28%, #ff9a9e 58%, #fad0c4 82%, #a1c4fd 100%);
+      background-size: 200% 200%;
+      animation: bgShift 14s ease infinite;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Họa tiết bay nhẹ nền sau */
+    .floating-deco {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .floating-deco-delay {
+      animation: floatSlow 6.5s ease-in-out 1.5s infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(6deg); }
+    }
+
+    /* Hiệu ứng nút PLAY nảy và phát sáng bắt mắt */
+    .play-btn-glow {
+      background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 50%, #f97316 100%);
+      box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.55), 0 0 0 6px rgba(255, 255, 255, 0.45);
+      animation: pulseBounce 2s infinite;
+    }
+
+    .play-btn-glow:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 16px 32px -6px rgba(244, 63, 94, 0.65), 0 0 0 8px rgba(255, 255, 255, 0.65);
+    }
+
+    .play-btn-glow:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    @keyframes pulseBounce {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.55), 0 0 0 5px rgba(255, 255, 255, 0.45);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 16px 32px -4px rgba(249, 115, 22, 0.65), 0 0 0 10px rgba(255, 255, 255, 0.25);
+      }
+    }
+
+    /* Thẻ card chính */
+    .game-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Hiệu ứng rung nhẹ khi chọn sai */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .animate-shake {
+      animation: shakeWrong 0.4s ease;
+    }
+
+    /* Hiệu ứng bật nhẹ khi chọn đúng */
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: popCorrect 0.35s ease;
+    }
+
+    .option-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .option-card:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+
+    .progress-bar-fill {
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .toast-banner {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="festive-bg min-h-screen flex flex-col justify-between py-4 px-3 sm:py-8 sm:px-6 relative">
+  <!-- Canvas pháo giấy Confetti -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+  <!-- Họa tiết trang trí ngôi sao & hoa sen SVG bay nhẹ ở góc màn hình -->
+  <div class="fixed top-6 left-5 pointer-events-none opacity-45 floating-deco hidden sm:block" aria-hidden="true">
+    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+      <path d="M32 4L39.5 22.5L59 24.5L44.2 37.5L48.6 56.5L32 46.5L15.4 56.5L19.8 37.5L5 24.5L24.5 22.5L32 4Z" fill="#FACC15" stroke="#F59E0B" stroke-width="2.5"/>
+    </svg>
+  </div>
+  <div class="fixed bottom-8 right-6 pointer-events-none opacity-45 floating-deco-delay hidden sm:block" aria-hidden="true">
+    <!-- Biểu tượng hoa sen cách điệu -->
+    <svg width="68" height="68" viewBox="0 0 64 64" fill="none">
+      <path d="M32 10C26 20 26 32 32 42C38 32 38 20 32 10Z" fill="#FB7185"/>
+      <path d="M21 18C18 27 21 37 30 43C29 33 26 24 21 18Z" fill="#F43F5E"/>
+      <path d="M43 18C46 27 43 37 34 43C35 33 38 24 43 18Z" fill="#F43F5E"/>
+      <path d="M12 28C13 37 20 44 30 45C24 38 18 32 12 28Z" fill="#FDA4AF"/>
+      <path d="M52 28C51 37 44 44 34 45C40 38 46 32 52 28Z" fill="#FDA4AF"/>
+      <path d="M16 47C22 52 42 52 48 47C40 49 24 49 16 47Z" fill="#10B981"/>
+    </svg>
+  </div>
+
+  <!-- Thanh thông báo nổi thay thế alert() -->
+  <div
+    id="toastBox"
+    role="status"
+    aria-live="polite"
+    class="toast-banner fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 bg-slate-900 text-white text-sm font-semibold px-5 py-3 rounded-2xl shadow-xl max-w-[92vw] text-center"
+  ></div>
+
+  <!-- Khung nội dung chính -->
+  <main class="w-full max-w-2xl mx-auto my-auto relative z-10">
+    <section class="game-card rounded-3xl p-5 sm:p-8">
+
+      <!-- ==================== 1. MÀN HÌNH MỞ ĐẦU (START SCREEN) ==================== -->
+      <div id="startScreen" class="text-center py-2 sm:py-4">
+        <!-- Huy hiệu trang trí phía trên -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-sm mb-5">
+          <span>★</span>
+          <span>Gameshow Đố Vui Lịch Sử</span>
+          <span>★</span>
+        </div>
+
+        <!-- Biểu tượng hoa sen & ngôi sao vàng rực rỡ -->
+        <div class="flex justify-center items-center gap-3 mb-4" aria-hidden="true">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-100 text-amber-500 shadow-inner">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+          </span>
+          <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-rose-100 text-rose-500 shadow-inner">
+            <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+              <path d="M32 8C25 19 25 32 32 43C39 32 39 19 32 8Z" fill="#F43F5E"/>
+              <path d="M20 17C17 27 20 38 30 44C29 33 26 23 20 17Z" fill="#FB7185"/>
+              <path d="M44 17C47 27 44 38 34 44C35 33 38 23 44 17Z" fill="#FB7185"/>
+              <path d="M10 28C11 38 19 45 30 46C23 39 17 32 10 28Z" fill="#FDA4AF"/>
+              <path d="M54 28C53 38 45 45 34 46C41 39 47 32 54 28Z" fill="#FDA4AF"/>
+              <path d="M15 48C22 54 42 54 49 48C40 50 24 50 15 48Z" fill="#10B981"/>
+            </svg>
+          </span>
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-sky-100 text-sky-500 shadow-inner">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+            </svg>
+          </span>
+        </div>
+
+        <!-- Tiêu đề lớn rực rỡ sắc màu -->
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold uppercase leading-tight tracking-tight bg-gradient-to-r from-rose-600 via-amber-500 to-indigo-600 bg-clip-text text-transparent drop-shadow-sm mb-4 px-1">
+          AI HIỂU BÁC HỒ HƠN THIẾU NIÊN NHI ĐỒNG
+        </h1>
+
+        <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto leading-relaxed mb-6">
+          Chinh phục <span class="font-bold text-rose-600">10 câu hỏi gài bẫy</span> siêu thú vị về Bác Hồ! Mỗi câu bạn có tối đa <span class="font-bold text-amber-600">3 lần thử</span> trước khi đáp án và lời giải thích được hé lộ.
+        </p>
+
+        <!-- Bảng luật tính điểm nhanh gọn -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-md mx-auto mb-6 text-xs sm:text-sm">
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-2.5">
+            <div class="font-extrabold text-emerald-700 text-base sm:text-lg">+10đ</div>
+            <div class="text-emerald-800 font-medium">Đúng lần 1</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-2.5">
+            <div class="font-extrabold text-amber-700 text-base sm:text-lg">+7đ</div>
+            <div class="text-amber-800 font-medium">Đúng lần 2</div>
+          </div>
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-2.5">
+            <div class="font-extrabold text-sky-700 text-base sm:text-lg">+5đ</div>
+            <div class="text-sky-800 font-medium">Đúng lần 3</div>
+          </div>
+        </div>
+
+        <!-- Nhập tên người chơi (tùy chọn) -->
+        <div class="max-w-sm mx-auto mb-7">
+          <input
+            id="playerNameInput"
+            type="text"
+            maxlength="36"
+            placeholder="Nhập tên của bạn (không bắt buộc)..."
+            class="w-full px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50/50 text-center text-slate-900 placeholder-slate-400 font-semibold text-sm sm:text-base focus:outline-none focus:border-rose-400 focus:bg-white transition-colors"
+          />
+        </div>
+
+        <!-- Nút bấm PLAY to, nổi bật, nảy & phát sáng -->
+        <div class="flex justify-center">
+          <button
+            type="button"
+            id="playBtn"
+            class="play-btn-glow inline-flex items-center justify-center gap-3 px-12 py-4 sm:px-14 sm:py-5 rounded-full text-white font-display text-2xl sm:text-3xl font-extrabold tracking-wider uppercase cursor-pointer transition-all"
+          >
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span>PLAY</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 2. MÀN HÌNH CHƠI QUIZ ==================== -->
+      <div id="quizScreen" class="hidden">
+        <!-- Thanh thông tin trên cùng: Câu hỏi | Lượt thử | Điểm số -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span id="questionCounter" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-xs sm:text-sm font-bold shadow-sm">
+            Câu 1/10
+          </span>
+
+          <!-- Bộ đếm 3 trái tim / lượt thử -->
+          <div id="attemptsBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold">
+            <span>Lượt thử:</span>
+            <span id="heartsContainer" class="inline-flex items-center gap-1"></span>
+          </div>
+
+          <span id="scoreBadge" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-extrabold">
+            <span>Điểm:</span>
+            <span id="liveScore">0</span>
+          </span>
+        </div>
+
+        <!-- Thanh tiến trình rực rỡ -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/70 mb-5">
+          <div
+            id="progressBar"
+            class="progress-bar-fill h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500"
+            style="width: 10%;"
+          ></div>
+        </div>
+
+        <!-- Thẻ nội dung câu hỏi -->
+        <div class="rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/70 to-rose-50/70 border-2 border-amber-200/80 p-4 sm:p-5 mb-5">
+          <h2 id="questionText" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h2>
+        </div>
+
+        <!-- Thông báo trạng thái khi chọn sai lần 1 hoặc lần 2 -->
+        <div id="attemptAlertBox" class="hidden rounded-2xl p-3.5 mb-4 text-sm sm:text-base font-bold flex items-center gap-2.5 border-2"></div>
+
+        <!-- Danh sách 4 đáp án A, B, C, D -->
+        <div id="optionsContainer" class="space-y-3 mb-5"></div>
+
+        <!-- Khung giải thích chi tiết (chỉ mở khi chọn ĐÚNG hoặc SAI tới lần thứ 3) -->
+        <div id="explanationBox" class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2">
+          <div id="explanationHeader" class="font-extrabold text-base sm:text-lg mb-1.5"></div>
+          <p id="explanationText" class="text-sm sm:text-base leading-relaxed"></p>
+        </div>
+
+        <!-- Nút Câu tiếp theo (chỉ hiện khi hoàn tất câu hỏi hiện tại) -->
+        <div id="nextActionRow" class="hidden pt-2 border-t border-slate-100 flex justify-end">
+          <button
+            type="button"
+            id="nextBtn"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-7 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-base shadow-md cursor-pointer transition-all"
+          >
+            <span id="nextBtnLabel">Câu tiếp theo</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== 3. MÀN HÌNH TỔNG KẾT CUỐI GAME ==================== -->
+      <div id="resultScreen" class="hidden">
+        <div class="text-center pb-6 mb-6 border-b-2 border-dashed border-amber-200">
+          <div id="rankBadge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wide shadow-sm mb-3"></div>
+
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 mb-1">
+            Chúc Mừng Hoàn Thành!
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-5">
+            Người chơi: <span id="resultPlayerName" class="font-bold text-rose-600"></span>
+          </p>
+
+          <!-- Bảng thống kê điểm số & số câu đúng ngay lần đầu -->
+          <div class="grid grid-cols-2 gap-3 max-w-md mx-auto mb-5">
+            <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100/70 border-2 border-amber-300 p-4">
+              <div class="text-xs font-bold uppercase text-amber-800 mb-1">Tổng điểm</div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-amber-600">
+                <span id="finalScore">0</span><span class="text-lg text-amber-500">/100</span>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100/70 border-2 border-emerald-300 p-4">
+              <div class="text-xs font-bold uppercase text-emerald-800 mb-1">Đúng ngay lần 1</div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-emerald-600">
+                <span id="firstTryCount">0</span><span class="text-lg text-emerald-500">/10</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="rankDescription" class="text-sm sm:text-base text-slate-700 max-w-lg mx-auto leading-relaxed font-medium"></p>
+        </div>
+
+        <!-- Nút Copy kết quả & Chơi lại -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-7">
+          <button
+            type="button"
+            id="copyResultBtn"
+            class="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-extrabold text-base shadow-md cursor-pointer transition-all"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Copy kết quả</span>
+          </button>
+
+          <button
+            type="button"
+            id="replayBtn"
+            class="flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-extrabold text-base shadow-md cursor-pointer transition-all"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Chơi lại</span>
+          </button>
+        </div>
+
+        <!-- Xem lại nhanh kết quả 10 câu -->
+        <div>
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+            Tổng kết 10 câu hỏi
+          </h3>
+          <div id="reviewContainer" class="space-y-3"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="w-full max-w-2xl mx-auto text-center pt-4 text-xs font-semibold text-slate-700/80 relative z-10">
+    Ai Hiểu Bác Hồ Hơn Thiếu Niên Nhi Đồng • 10 Câu Hỏi Trắc Nghiệm
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Bộ dữ liệu đầy đủ 10 câu hỏi "gài bẫy", đáp án đúng và giải thích chi tiết
+      var QUESTIONS = [
+        {
+          id: 1,
+          question: 'Ngày, tháng, năm sinh của Bác Hồ là ngày nào?',
+          options: {
+            A: '19/5/1890',
+            B: '19/5/1892',
+            C: '05/6/1890',
+            D: '19/5/1891'
+          },
+          correct: 'A',
+          explanation: 'Bác Hồ sinh ngày 19/5/1890 (năm Canh Dần) tại quê ngoại làng Hoàng Trù, xã Kim Liên, huyện Nam Đàn, tỉnh Nghệ An.'
+        },
+        {
+          id: 2,
+          question: 'Quê nội của Bác Hồ ở làng nào, thuộc tỉnh nào?',
+          options: {
+            A: 'Làng Hoàng Trù, tỉnh Nghệ An',
+            B: 'Làng Kim Liên (làng Sen), tỉnh Nghệ An',
+            C: 'Làng Kim Liên, tỉnh Nam Định',
+            D: 'Làng Sen, tỉnh Hà Tĩnh'
+          },
+          correct: 'B',
+          explanation: 'Quê nội của Bác là làng Kim Liên (tên Nôm là làng Sen), tỉnh Nghệ An. Làng Hoàng Trù (làng Chùa) là quê ngoại và là nơi Bác cất tiếng khóc chào đời.'
+        },
+        {
+          id: 3,
+          question: 'Gia đình Bác Hồ có bao nhiêu người và gồm những ai?',
+          options: {
+            A: '6 người: cha, mẹ, chị, anh, Bác Hồ và em gái',
+            B: '5 người: cha, mẹ, chị, anh và Bác Hồ',
+            C: '6 người: cha, mẹ, chị, anh, Bác Hồ và em trai',
+            D: '7 người: ông bà nội, cha, mẹ, chị, anh và Bác Hồ'
+          },
+          correct: 'C',
+          explanation: 'Gia đình Bác có 6 người: cụ Nguyễn Sinh Sắc (cha), cụ Hoàng Thị Loan (mẹ), chị cả Nguyễn Thị Thanh, anh trai Nguyễn Sinh Khiêm, Bác Hồ (Nguyễn Sinh Cung) và em trai út Nguyễn Sinh Xin (mất sớm năm 1901).'
+        },
+        {
+          id: 4,
+          question: 'Ngày Bác Hồ ra đi tìm đường cứu nước là ngày bao nhiêu?',
+          options: {
+            A: '05/6/1911',
+            B: '19/5/1911',
+            C: '05/7/1911',
+            D: '02/9/1911'
+          },
+          correct: 'A',
+          explanation: 'Ngày 05/6/1911, tại Bến cảng Nhà Rồng (Sài Gòn), người thanh niên Nguyễn Tất Thành với tên gọi Văn Ba đã lên tàu Amiral Latouche-Tréville ra đi tìm đường cứu nước.'
+        },
+        {
+          id: 5,
+          question: 'Bác Hồ thông thạo bao nhiêu ngoại ngữ?',
+          options: {
+            A: 'Hơn 5 thứ tiếng',
+            B: 'Đúng 10 thứ tiếng',
+            C: 'Khoảng 29 thứ tiếng',
+            D: 'Hơn 10 thứ tiếng'
+          },
+          correct: 'D',
+          explanation: 'Các tài liệu lịch sử và bảo tàng ghi nhận Bác Hồ sử dụng thành thạo hơn 10 ngoại ngữ (như Pháp, Anh, Nga, Trung Quốc, Đức, Ý, Tây Ban Nha, Thái Lan...) cùng một số tiếng dân tộc thiểu số.'
+        },
+        {
+          id: 6,
+          question: 'Tên khai sinh và tên gọi khi đi học từ năm 1901 của Bác Hồ là gì?',
+          options: {
+            A: 'Nguyễn Sinh Côn – Tất Thành',
+            B: 'Nguyễn Sinh Cung – Tất Thành',
+            C: 'Nguyễn Sinh Cung – Nguyễn Ái Quốc',
+            D: 'Nguyễn Tất Thành – Lý Thụy'
+          },
+          correct: 'B',
+          explanation: 'Tên khai sinh của Bác là Nguyễn Sinh Cung. Năm 1901, khi cụ Nguyễn Sinh Sắc đỗ Phó bảng và làm lễ vào làng, cụ đặt tên mới cho Bác đi học là Nguyễn Tất Thành.'
+        },
+        {
+          id: 7,
+          question: 'Tên gọi thân mật hồi nhỏ của Bác Hồ ở quê nhà là gì?',
+          options: {
+            A: 'Nguyễn Sinh Cung',
+            B: 'Nguyễn Sinh Xin',
+            C: 'Nguyễn Sinh Côn',
+            D: 'Nguyễn Tất Đạt'
+          },
+          correct: 'C',
+          explanation: 'Thuở nhỏ ở quê nhà xứ Nghệ, Bác có tên gọi thân mật là Nguyễn Sinh Côn (do cách phát âm thổ âm Nghệ An từ "Cung" thành "Côông" rồi gọi quen thành "Côn").'
+        },
+        {
+          id: 8,
+          question: 'Khi dạy học tại trường Dục Thanh (Phan Thiết) từ tháng 9/1910, theo bức thư trong tiểu thuyết Búp sen xanh, Nguyễn Tất Thành nhận dạy những môn nào?',
+          options: {
+            A: 'Chữ Tây, cách trí và toán đố',
+            B: 'Tiếng Pháp và thể dục',
+            C: 'Chữ Tây, sử ký và địa dư',
+            D: 'Chữ Nho, sử ký và địa dư'
+          },
+          correct: 'C',
+          explanation: 'Trong bức thư gửi anh và chị ở tiểu thuyết Búp sen xanh, Nguyễn Tất Thành kể rõ mình nhận dạy chữ Tây cho lớp nhì và dạy sử ký, địa dư cho lớp nhất tại trường Dục Thanh.'
+        },
+        {
+          id: 9,
+          question: 'Khi đứng trước cánh cửa Trường Quốc học Huế, điều gì đã khiến cậu thanh niên Nguyễn Tất Thành phải suy nghĩ, đắn đo rất nhiều trước khi quyết định bước vào học?',
+          options: {
+            A: 'Vì trường dạy theo chương trình của triều đình phong kiến cũ',
+            B: 'Vì ngôi trường này do thực dân Pháp xây dựng và quản lý',
+            C: 'Vì trường chỉ tuyển sinh học sinh người Pháp và con quan lớn',
+            D: 'Vì lo ngại không theo kịp tiếng Pháp và khoa học phương Tây'
+          },
+          correct: 'B',
+          explanation: 'Trường Quốc học Huế do thực dân Pháp xây dựng và quản lý, nên ban đầu Nguyễn Tất Thành rất đắn đo, nhưng sau đó quyết định vào học để nắm vững tiếng Pháp và tri thức phương Tây phục vụ con đường cứu nước.'
+        },
+        {
+          id: 10,
+          question: 'Ngay từ thời niên thiếu chứng kiến cảnh nước mất nhà tan và sự ngang ngược của thực dân Pháp trên quê hương, trong đầu cậu bé Nguyễn Sinh Cung luôn day dứt câu hỏi nào?',
+          options: {
+            A: '"Vì sao người Tây lại đến nước ta?"',
+            B: '"Làm thế nào để đuổi được thực dân Pháp?"',
+            C: '"Nước Nam ta sao lại có Tây?"',
+            D: '"Bao giờ nước Nam mới có độc lập?"'
+          },
+          correct: 'C',
+          explanation: 'Chứng kiến cảnh áp bức của thực dân Pháp ngay trên quê hương, trong đầu cậu bé Nguyễn Sinh Cung luôn day dứt câu hỏi: "Nước Nam ta sao lại có Tây?", thôi thúc ý chí ra đi tìm đường cứu nước sau này.'
+        }
+      ];
+
+      // Điểm thưởng theo số lần thử
+      var POINTS_BY_ATTEMPT = {
+        1: 10,
+        2: 7,
+        3: 5
+      };
+
+      // Trạng thái trò chơi
+      var gameState = {
+        playerName: 'Người chơi',
+        currentIndex: 0,
+        score: 0,
+        wrongChoices: [], // Các đáp án đã chọn sai ở câu hiện tại
+        isResolved: false, // Đã xong câu hiện tại chưa (đúng hoặc hết 3 lượt)
+        solvedCorrectly: false,
+        earnedPoints: 0,
+        history: [] // Lưu kết quả từng câu để tổng kết cuối game
+      };
+
+      // Tham chiếu DOM
+      var startScreen = document.getElementById('startScreen');
+      var quizScreen = document.getElementById('quizScreen');
+      var resultScreen = document.getElementById('resultScreen');
+
+      var playerNameInput = document.getElementById('playerNameInput');
+      var playBtn = document.getElementById('playBtn');
+
+      var questionCounter = document.getElementById('questionCounter');
+      var heartsContainer = document.getElementById('heartsContainer');
+      var liveScore = document.getElementById('liveScore');
+      var progressBar = document.getElementById('progressBar');
+      var questionText = document.getElementById('questionText');
+      var attemptAlertBox = document.getElementById('attemptAlertBox');
+      var optionsContainer = document.getElementById('optionsContainer');
+      var explanationBox = document.getElementById('explanationBox');
+      var explanationHeader = document.getElementById('explanationHeader');
+      var explanationText = document.getElementById('explanationText');
+      var nextActionRow = document.getElementById('nextActionRow');
+      var nextBtn = document.getElementById('nextBtn');
+      var nextBtnLabel = document.getElementById('nextBtnLabel');
+
+      var rankBadge = document.getElementById('rankBadge');
+      var resultPlayerName = document.getElementById('resultPlayerName');
+      var finalScore = document.getElementById('finalScore');
+      var firstTryCount = document.getElementById('firstTryCount');
+      var rankDescription = document.getElementById('rankDescription');
+      var copyResultBtn = document.getElementById('copyResultBtn');
+      var replayBtn = document.getElementById('replayBtn');
+      var reviewContainer = document.getElementById('reviewContainer');
+      var toastBox = document.getElementById('toastBox');
+
+      var toastTimer = null;
+
+      // Hiệu ứng pháo giấy Confetti gọn nhẹ bằng Canvas
+      var confettiCanvas = document.getElementById('confettiCanvas');
+      var ctx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+      var particles = [];
+      var confettiAnimId = null;
+
+      function resizeConfettiCanvas() {
+        if (!confettiCanvas) return;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      window.addEventListener('resize', resizeConfettiCanvas);
+      resizeConfettiCanvas();
+
+      function launchConfetti(amount) {
+        if (!ctx) return;
+        var colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
+        var count = amount || 55;
+        for (var i = 0; i < count; i++) {
+          particles.push({
+            x: window.innerWidth * (0.2 + Math.random() * 0.6),
+            y: window.innerHeight * 0.35,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 10 - 3,
+            size: Math.random() * 7 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            alpha: 1
+          });
+        }
+        if (!confettiAnimId) {
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // Trọng lực
+          p.rotation += p.vRot;
+          p.alpha -= 0.013;
+
+          if (p.alpha <= 0 || p.y > confettiCanvas.height + 20) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiAnimId = null;
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      // Hiển thị thông báo ngắn thay cho alert()
+      function showToast(msg) {
+        if (!toastBox) return;
+        toastBox.textContent = msg;
+        toastBox.classList.remove('opacity-0', 'translate-y-2');
+        toastBox.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBox.classList.remove('opacity-100', 'translate-y-0');
+          toastBox.classList.add('opacity-0', 'translate-y-2');
+        }, 2500);
+      }
+
+      // Chuyển đổi 3 màn hình
+      function switchScreen(name) {
+        startScreen.classList.add('hidden');
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+
+        if (name === 'start') startScreen.classList.remove('hidden');
+        if (name === 'quiz') quizScreen.classList.remove('hidden');
+        if (name === 'result') resultScreen.classList.remove('hidden');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Bắt đầu game khi người chơi bấm nút PLAY
+      function startGame() {
+        var rawName = playerNameInput.value ? playerNameInput.value.trim() : '';
+        gameState.playerName = rawName || 'Bạn nhỏ thông thái';
+        gameState.currentIndex = 0;
+        gameState.score = 0;
+        gameState.history = [];
+
+        loadQuestion(0);
+        switchScreen('quiz');
+      }
+
+      // Nạp dữ liệu cho câu hỏi thứ index
+      function loadQuestion(index) {
+        gameState.currentIndex = index;
+        gameState.wrongChoices = [];
+        gameState.isResolved = false;
+        gameState.solvedCorrectly = false;
+        gameState.earnedPoints = 0;
+
+        renderQuestionUI();
+      }
+
+      // Cập nhật hiển thị 3 trái tim lượt thử còn lại
+      function renderHearts() {
+        var remaining = Math.max(0, 3 - gameState.wrongChoices.length);
+        heartsContainer.innerHTML = '';
+        for (var i = 0; i < 3; i++) {
+          var active = i < remaining;
+          var span = document.createElement('span');
+          span.className = active ? 'text-rose-500 text-base leading-none' : 'text-slate-300 text-base leading-none';
+          span.textContent = active ? '♥' : '♡';
+          heartsContainer.appendChild(span);
+        }
+      }
+
+      // Vẽ toàn bộ giao diện câu hỏi hiện tại
+      function renderQuestionUI(lastPickedKey, wasWrongJustNow) {
+        var q = QUESTIONS[gameState.currentIndex];
+        var total = QUESTIONS.length;
+        var isLastQuestion = gameState.currentIndex === total - 1;
+
+        questionCounter.textContent = 'Câu ' + (gameState.currentIndex + 1) + '/' + total;
+        liveScore.textContent = String(gameState.score);
+        progressBar.style.width = (((gameState.currentIndex + 1) / total) * 100) + '%';
+        questionText.textContent = 'Câu ' + q.id + ': ' + q.question;
+
+        renderHearts();
+
+        // Xử lý hộp thông báo khi sai lần 1 hoặc lần 2 (chưa lộ đáp án & giải thích)
+        if (!gameState.isResolved && gameState.wrongChoices.length > 0) {
+          attemptAlertBox.classList.remove('hidden');
+          if (gameState.wrongChoices.length === 1) {
+            attemptAlertBox.className = 'rounded-2xl p-3.5 mb-4 text-sm sm:text-base font-bold flex items-center gap-2.5 border-2 border-amber-300 bg-amber-50 text-amber-900';
+            attemptAlertBox.innerHTML = '<span class="text-lg">⚠️</span><span>Chưa chính xác! Bạn còn <strong>2 lần thử</strong> nữa.</span>';
+          } else if (gameState.wrongChoices.length === 2) {
+            attemptAlertBox.className = 'rounded-2xl p-3.5 mb-4 text-sm sm:text-base font-bold flex items-center gap-2.5 border-2 border-orange-400 bg-orange-50 text-orange-950';
+            attemptAlertBox.innerHTML = '<span class="text-lg">🔥</span><span>Vẫn chưa đúng! Còn <strong>1 lần thử cuối cùng</strong>, suy nghĩ kỹ nhé!</span>';
+          }
+        } else {
+          attemptAlertBox.classList.add('hidden');
+          attemptAlertBox.innerHTML = '';
+        }
+
+        // Vẽ 4 lựa chọn A, B, C, D
+        optionsContainer.innerHTML = '';
+        var keys = ['A', 'B', 'C', 'D'];
+        var badgePalette = {
+          A: 'bg-rose-500 text-white',
+          B: 'bg-amber-500 text-white',
+          C: 'bg-emerald-500 text-white',
+          D: 'bg-sky-500 text-white'
+        };
+
+        for (var i = 0; i < keys.length; i++) {
+          (function (key) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+
+            var isWrongBefore = gameState.wrongChoices.indexOf(key) !== -1;
+            var isCorrectKey = q.correct === key;
+
+            var cardClasses = 'option-card w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 flex items-start gap-3.5 ';
+            var letterClasses = 'w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-sm sm:text-base font-extrabold flex-shrink-0 ';
+
+            if (!gameState.isResolved) {
+              // Đang trong quá trình thử (lần 1, 2 hoặc 3) -> TUYỆT ĐỐI KHÔNG TÔ XANH ĐÁP ÁN ĐÚNG
+              if (isWrongBefore) {
+                btn.disabled = true;
+                cardClasses += 'border-rose-200 bg-rose-50/70 text-rose-400 opacity-60 cursor-not-allowed line-through';
+                letterClasses += 'bg-rose-300 text-white';
+                if (wasWrongJustNow && lastPickedKey === key) {
+                  cardClasses += ' animate-shake';
+                }
+              } else {
+                btn.disabled = false;
+                cardClasses += 'border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/40 text-slate-800 shadow-sm cursor-pointer';
+                letterClasses += badgePalette[key];
+              }
+            } else {
+              // Đã hoàn tất câu hỏi (chọn ĐÚNG hoặc đã SAI tới lần thứ 3) -> Công bố đáp án
+              btn.disabled = true;
+              if (isCorrectKey) {
+                cardClasses += 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold shadow-sm';
+                letterClasses += 'bg-emerald-600 text-white';
+                if (gameState.solvedCorrectly && lastPickedKey === key) {
+                  cardClasses += ' animate-pop';
+                }
+              } else if (isWrongBefore) {
+                cardClasses += 'border-rose-400 bg-rose-50 text-rose-900 opacity-85';
+                letterClasses += 'bg-rose-500 text-white';
+                if (wasWrongJustNow && lastPickedKey === key) {
+                  cardClasses += ' animate-shake';
+                }
+              } else {
+                cardClasses += 'border-slate-200 bg-slate-50/70 text-slate-400 opacity-65';
+                letterClasses += 'bg-slate-300 text-white';
+              }
+            }
+
+            btn.className = cardClasses;
+
+            var letterBadge = document.createElement('span');
+            letterBadge.className = letterClasses;
+            letterBadge.textContent = key;
+
+            var optionLabel = document.createElement('span');
+            optionLabel.className = 'text-sm sm:text-base leading-relaxed pt-1';
+            optionLabel.textContent = q.options[key];
+
+            btn.appendChild(letterBadge);
+            btn.appendChild(optionLabel);
+
+            if (!btn.disabled) {
+              btn.addEventListener('click', function () {
+                handleOptionClick(key);
+              });
+            }
+
+            optionsContainer.appendChild(btn);
+          })(keys[i]);
+        }
+
+        // Hiển thị giải thích và nút "Câu tiếp theo" khi đã hoàn tất câu hỏi
+        if (gameState.isResolved) {
+          explanationBox.classList.remove('hidden');
+          if (gameState.solvedCorrectly) {
+            explanationBox.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-950';
+            explanationHeader.textContent = '🎉 Chính xác! Bạn nhận được +' + gameState.earnedPoints + ' điểm';
+          } else {
+            explanationBox.className = 'rounded-2xl p-4 sm:p-5 mb-5 border-2 border-rose-300 bg-rose-50 text-rose-950';
+            explanationHeader.textContent = '💡 Đã hết 3 lượt thử! Đáp án đúng là ' + q.correct + '. ' + q.options[q.correct];
+          }
+          explanationText.textContent = q.explanation;
+
+          nextActionRow.classList.remove('hidden');
+          nextBtnLabel.textContent = isLastQuestion ? 'Xem bảng tổng kết' : 'Câu tiếp theo';
+        } else {
+          explanationBox.classList.add('hidden');
+          nextActionRow.classList.add('hidden');
+        }
+      }
+
+      // Xử lý khi người chơi bấm chọn một đáp án A, B, C hoặc D
+      function handleOptionClick(selectedKey) {
+        if (gameState.isResolved) return;
+        if (gameState.wrongChoices.indexOf(selectedKey) !== -1) return;
+
+        var q = QUESTIONS[gameState.currentIndex];
+        var attemptNumber = gameState.wrongChoices.length + 1;
+
+        if (selectedKey === q.correct) {
+          // Chọn ĐÚNG ở lần 1, 2 hoặc 3
+          var pts = POINTS_BY_ATTEMPT[attemptNumber] || 5;
+          gameState.score += pts;
+          gameState.isResolved = true;
+          gameState.solvedCorrectly = true;
+          gameState.earnedPoints = pts;
+
+          gameState.history.push({
+            id: q.id,
+            question: q.question,
+            correctKey: q.correct,
+            correctText: q.options[q.correct],
+            solved: true,
+            attemptsUsed: attemptNumber,
+            points: pts
+          });
+
+          launchConfetti(45);
+          renderQuestionUI(selectedKey, false);
+        } else {
+          // Chọn SAI
+          gameState.wrongChoices.push(selectedKey);
+
+          if (gameState.wrongChoices.length >= 3) {
+            // Sai tới lần thứ 3 -> Lúc này mới mở đáp án đúng & giải thích
+            gameState.isResolved = true;
+            gameState.solvedCorrectly = false;
+            gameState.earnedPoints = 0;
+
+            gameState.history.push({
+              id: q.id,
+              question: q.question,
+              correctKey: q.correct,
+              correctText: q.options[q.correct],
+              solved: false,
+              attemptsUsed: 3,
+              points: 0
+            });
+          }
+
+          renderQuestionUI(selectedKey, true);
+        }
+      }
+
+      // Tính danh hiệu vui nhộn dựa trên tổng điểm
+      function getRankDetails(score, firstTryHits) {
+        if (score === 100) {
+          return {
+            badge: '🏆 Quán Quân Sử Việt Nhí',
+            desc: 'Tuyệt đối 100/100 điểm! Không một câu bẫy nào làm khó được bạn, kiến thức về Bác Hồ của bạn đỉnh thật sự!'
+          };
+        }
+        if (score >= 80) {
+          return {
+            badge: '🌟 Chuyên Gia Nhí Về Bác Hồ',
+            desc: 'Xuất sắc! Bạn vượt qua hầu hết các câu hỏi đánh đố với điểm số rất cao (' + firstTryHits + '/10 câu đúng ngay lần đầu).'
+          };
+        }
+        if (score >= 55) {
+          return {
+            badge: '🌱 Búp Sen Xanh Chăm Ngoan',
+            desc: 'Khá lắm! Bạn đã nắm chắc nhiều mốc lịch sử quan trọng về Bác Hồ, thử chơi lại để chinh phục mốc 100 điểm nhé!'
+          };
+        }
+        return {
+          badge: '🎈 Mầm Non Khám Phá Lịch Sử',
+          desc: 'Bộ câu hỏi hôm nay có hơi nhiều cú lừa đúng không nào? Bấm Chơi lại để phá đảo trọn vẹn 10 câu nhé!'
+        };
+      }
+
+      // Hiển thị màn hình tổng kết cuối game
+      function showFinalResults() {
+        var firstTryHits = 0;
+        var totalSolved = 0;
+        for (var i = 0; i < gameState.history.length; i++) {
+          if (gameState.history[i].solved) {
+            totalSolved += 1;
+            if (gameState.history[i].attemptsUsed === 1) {
+              firstTryHits += 1;
+            }
+          }
+        }
+
+        var rank = getRankDetails(gameState.score, firstTryHits);
+
+        rankBadge.textContent = rank.badge;
+        resultPlayerName.textContent = gameState.playerName;
+        finalScore.textContent = String(gameState.score);
+        firstTryCount.textContent = String(firstTryHits);
+        rankDescription.textContent = rank.desc;
+
+        // Vẽ danh sách tổng kết 10 câu
+        reviewContainer.innerHTML = '';
+        for (var j = 0; j < gameState.history.length; j++) {
+          var item = gameState.history[j];
+          var row = document.createElement('div');
+          row.className = item.solved
+            ? 'rounded-2xl p-3.5 border-2 border-emerald-200 bg-emerald-50/60'
+            : 'rounded-2xl p-3.5 border-2 border-rose-200 bg-rose-50/60';
+
+          var statusText = item.solved
+            ? 'Đúng ở lần ' + item.attemptsUsed + ' (+' + item.points + 'đ)'
+            : 'Hết 3 lượt (0đ)';
+
+          var statusBadgeClass = item.solved
+            ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500 text-white flex-shrink-0'
+            : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-500 text-white flex-shrink-0';
+
+          var headerDiv = document.createElement('div');
+          headerDiv.className = 'flex items-start justify-between gap-2 mb-1';
+
+          var qTitle = document.createElement('div');
+          qTitle.className = 'font-bold text-sm text-slate-900';
+          qTitle.textContent = 'Câu ' + item.id + ': ' + item.question;
+
+          var badgeEl = document.createElement('span');
+          badgeEl.className = statusBadgeClass;
+          badgeEl.textContent = statusText;
+
+          headerDiv.appendChild(qTitle);
+          headerDiv.appendChild(badgeEl);
+
+          var ansDiv = document.createElement('div');
+          ansDiv.className = 'text-xs sm:text-sm font-semibold text-emerald-800';
+          ansDiv.textContent = 'Đáp án đúng: ' + item.correctKey + '. ' + item.correctText;
+
+          row.appendChild(headerDiv);
+          row.appendChild(ansDiv);
+          reviewContainer.appendChild(row);
+        }
+
+        switchScreen('result');
+        if (totalSolved >= 5) {
+          launchConfetti(90);
+        }
+      }
+
+      // Copy kết quả để gửi khoe bạn bè
+      function copyGameResult() {
+        var firstTryHits = 0;
+        for (var i = 0; i < gameState.history.length; i++) {
+          if (gameState.history[i].solved && gameState.history[i].attemptsUsed === 1) {
+            firstTryHits += 1;
+          }
+        }
+        var rank = getRankDetails(gameState.score, firstTryHits);
+
+        var shareText =
+          '🎯 AI HIỂU BÁC HỒ HƠN THIẾU NIÊN NHI ĐỒNG\n' +
+          '👤 Người chơi: ' + gameState.playerName + '\n' +
+          '⭐ Tổng điểm: ' + gameState.score + '/100 điểm\n' +
+          '⚡ Đúng ngay lần đầu: ' + firstTryHits + '/10 câu\n' +
+          '🏅 Danh hiệu: ' + rank.badge;
+
+        var copied = false;
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = shareText;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {
+          copied = false;
+        }
+
+        if (copied) {
+          showToast('Đã copy kết quả! Dán ngay để gửi khoe bạn bè nhé!');
+        } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(shareText).then(
+            function () {
+              showToast('Đã copy kết quả! Dán ngay để gửi khoe bạn bè nhé!');
+            },
+            function () {
+              showToast('Không thể tự động copy, bạn hãy bôi đen kết quả để sao chép.');
+            }
+          );
+        } else {
+          showToast('Trình duyệt không hỗ trợ tự động copy.');
+        }
+      }
+
+      // Gắn sự kiện các nút
+      playBtn.addEventListener('click', function () {
+        startGame();
+      });
+
+      playerNameInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          startGame();
+        }
+      });
+
+      nextBtn.addEventListener('click', function () {
+        if (gameState.currentIndex < QUESTIONS.length - 1) {
+          loadQuestion(gameState.currentIndex + 1);
+        } else {
+          showFinalResults();
+        }
+      });
+
+      copyResultBtn.addEventListener('click', function () {
+        copyGameResult();
+      });
+
+      replayBtn.addEventListener('click', function () {
+        startGame();
+      });
+
+      // Khởi động ở màn hình mở đầu
+      switchScreen('start');
+    })();
+  </script>
+</body>
+</html>
